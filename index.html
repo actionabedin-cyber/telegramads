@@ -51,7 +51,7 @@ function toggleMode(){document.body.classList.toggle("light-mode");}
 let sessionCount = parseInt(localStorage.getItem("sessionCount")) || 0;
 let totalAds = parseInt(localStorage.getItem("totalAds")) || 0;
 
-// Users leaderboard (LocalStorage)
+// Leaderboard LocalStorage
 let leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || {};
 
 function updateButtons(){
@@ -60,13 +60,19 @@ function updateButtons(){
 }
 updateButtons();
 
-// Watch Ads Button
+// Watch Ads Button with Real Monetag
 document.getElementById("watchAdsBtn").onclick = function(){
     let container = document.getElementById("adContainer");
     container.style.display = "block";
 
-    // Monetag ad script embed
-    container.innerHTML = `<script src='//libtl.com/sdk.js' data-zone='10635904' data-sdk='show_10635904'></script>`;
+    // Detect GitHub Pages / normal browser
+    if(window.self === window.top){
+        // GitHub test → Demo placeholder
+        container.innerHTML = `<div style="background:#2563eb;color:white;padding:20px;border-radius:10px;">Monetag Ad Placeholder</div>`;
+    } else {
+        // Telegram Mini App WebView → load real Monetag
+        container.innerHTML = `<script src='//libtl.com/sdk.js' data-zone='10635904' data-sdk='show_10635904'></script>`;
+    }
 
     // Update counters
     sessionCount++;
