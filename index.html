@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abedin Hard Team Ads Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#0f172a;--card:#1e293b;--text:white;--accent:#38bdf8;
+}
+body{margin:0;padding:0;font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);transition:0.4s;}
+header{padding:20px;background:var(--card);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1000;}
+header h1{color:var(--accent);}
+.toggle-btn{cursor:pointer;background:var(--accent);padding:5px 12px;border-radius:20px;font-size:12px;color:white;}
+.container{padding:50px;text-align:center;}
+.btn{padding:12px 25px;margin:10px;border:none;border-radius:25px;background:var(--accent);color:white;cursor:pointer;font-size:16px;}
+#adContainer{margin-top:20px;}
+.light-mode{background:#f1f5f9;color:#0f172a;}
+.light-mode header{background:white;}
+.light-mode .btn{background:#2563eb;color:white;}
+table{width:80%;margin:20px auto;border-collapse:collapse;}
+th,td{padding:10px;border:1px solid #334155;text-align:center;}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Abedin Hard Team Ads</h1>
+<span class="toggle-btn" onclick="toggleMode()">Toggle Mode</span>
+</header>
+
+<div class="container">
+<h2>Home</h2>
+
+<button id="watchAdsBtn" class="btn">Watch Ads</button>
+<button id="counterBtn" class="btn">Counter: 0</button>
+<button id="historyBtn" class="btn">History: 0</button>
+<button id="leaderboardBtn" class="btn">Leaderboard</button>
+<button id="profileBtn" class="btn">Profile</button>
+
+<div id="adContainer" style="display:none;"></div>
+<div id="leaderboardContainer" style="display:none;"></div>
+</div>
+
+<script>
+// Toggle Dark/Light
+function toggleMode(){document.body.classList.toggle("light-mode");}
+
+// LocalStorage counters
+let sessionCount = parseInt(localStorage.getItem("sessionCount")) || 0;
+let totalAds = parseInt(localStorage.getItem("totalAds")) || 0;
+
+// Users leaderboard (LocalStorage)
+let leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || {};
+
+function updateButtons(){
+    document.getElementById("counterBtn").innerText = "Counter: " + sessionCount;
+    document.getElementById("historyBtn").innerText = "History: " + totalAds;
+}
+updateButtons();
+
+// Watch Ads Button
+document.getElementById("watchAdsBtn").onclick = function(){
+    let container = document.getElementById("adContainer");
+    container.style.display = "block";
+
+    // Monetag ad script embed
+    container.innerHTML = `<script src='//libtl.com/sdk.js' data-zone='10635904' data-sdk='show_10635904'></script>`;
+
+    // Update counters
+    sessionCount++;
+    totalAds++;
+    if(sessionCount>10) sessionCount=0;
+    localStorage.setItem("sessionCount", sessionCount);
+    localStorage.setItem("totalAds", totalAds);
+
+    // Update leaderboard
+    let userName = "You";
+    leaderboard[userName] = totalAds;
+    localStorage.setItem("leaderboard", JSON.stringify(leaderboard));
+
+    updateButtons();
+}
+
+// Leaderboard Button
+document.getElementById("leaderboardBtn").onclick = function(){
+    let container = document.getElementById("leaderboardContainer");
+    container.style.display = "block";
+
+    let sorted = Object.entries(leaderboard).sort((a,b)=>b[1]-a[1]);
+
+    let html = `<h3>Leaderboard</h3>
+        <table><tr><th>User</th><th>Total Ads</th></tr>`;
+    sorted.forEach(item=>{
+        html += `<tr><td>${item[0]}</td><td>${item[1]}</td></tr>`;
+    });
+    html += `</table>`;
+    container.innerHTML = html;
+}
+
+// Profile Button
+document.getElementById("profileBtn").onclick = function(){
+    alert(`Profile Info:\nSession Ads: ${sessionCount}\nTotal Ads: ${totalAds}`);
+}
+</script>
+
+</body>
+</html>
